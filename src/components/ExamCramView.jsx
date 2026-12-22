@@ -80,7 +80,11 @@ export default function ExamCramView({ lectures, onJumpToLecture }) {
             {lec.examHighlights && lec.examHighlights.length > 0 && (
               <div className="exam-grid" style={{ marginBottom: 16 }}>
                 {lec.examHighlights.map((h, i) => (
-                  <div className="exam-item" key={i}>
+                  <div
+                    className="exam-item"
+                    key={i}
+                    data-kind={/必|常考|核心/.test(h.tag || '') ? 'must' : /易|陷阱|勘誤|更正/.test(h.tag || '') ? 'warn' : 'info'}
+                  >
                     <div className="exam-item-head">
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span className="exam-tag">{h.tag || '重點'}</span>

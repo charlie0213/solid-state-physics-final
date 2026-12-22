@@ -42,7 +42,7 @@ export default function MistakeNotebook({
         </div>
         <h1 className="hero-title">答錯的觀念題自動收錄在這裡</h1>
         <p className="hero-overview">
-          錯題紀錄儲存在你的瀏覽器本機（`localStorage`）。重新作答答對後，可以一鍵「標記已掌握」把它移出錯題本。
+          錯題紀錄儲存在你的瀏覽器本機（localStorage）。重新作答答對後，可以一鍵「標記已掌握」把它移出錯題本。
         </p>
         {mistakes.length > 0 && (
           <div className="hero-footer">
@@ -77,10 +77,12 @@ export default function MistakeNotebook({
       {mistakeItems.length === 0 ? (
         <div className="empty-state">
           <p style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>
-            目前沒有錯題 🎉
+            {mistakes.length === 0 ? '目前沒有錯題 🎉' : '這個章節目前沒有錯題'}
           </p>
           <p style={{ fontSize: 14, margin: 0 }}>
-            繼續在各章節讀完小段落並作答，答錯的題目會自動出現在這裡供你考前複習。
+            {mistakes.length === 0
+              ? '繼續在各章節讀完小段落並作答，答錯的題目會自動出現在這裡供你考前複習。'
+              : `其他章節仍有 ${mistakes.length} 題待複習，可切換上方篩選查看。`}
           </p>
         </div>
       ) : (

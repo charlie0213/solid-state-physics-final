@@ -9,7 +9,7 @@ export function DisplayMath({ latex, className = '' }) {
         throwOnError: false,
         strict: false,
       });
-    } catch (e) {
+    } catch {
       return `<span class="math-err">${latex}</span>`;
     }
   }, [latex]);
@@ -22,65 +22,46 @@ export function DisplayMath({ latex, className = '' }) {
   );
 }
 
+const TOKEN = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\*\*((?:\$[^$\n]*\$|[\s\S])+?)\*\*|`([^`\n]+)`/g;
+
+function tex(src, displayMode, key) {
+  let html = '';
+  try {
+    html = katex.renderToString(src, {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+    });
+  } catch {
+    html = src;
+  }
+  return displayMode ? (
+    <div key={key} className="math-scroll" dangerouslySetInnerHTML={{ __html: html }} />
+  ) : (
+    <span key={key} dangerouslySetInnerHTML={{ __html: html }} />
+  );
+}
+
+function parse(str) {
+  const out = [];
+  let last = 0;
+  for (const m of str.matchAll(TOKEN)) {
+    if (m.index > last) out.push(str.slice(last, m.index));
+    const k = m.index;
+    if (m[1] !== undefined) out.push(tex(m[1], true, k));
+    else if (m[2] !== undefined) out.push(tex(m[2], false, k));
+    else if (m[3] !== undefined) out.push(<strong key={k}>{parse(m[3])}</strong>);
+    else out.push(<code key={k}>{parse(m[4])}</code>);
+    last = m.index + m[0].length;
+  }
+  if (last < str.length) out.push(str.slice(last));
+  return out;
+}
+
 /**
- * Renders mixed Chinese/English prose containing inline $...$ or display $$...$$ LaTeX.
- * Keeps escaping simple and safe.
+ * Renders mixed Chinese/English prose containing $$...$$, $...$, **bold**, and `code`.
  */
 export function MathText({ text }) {
-  const parts = useMemo(() => {
-    if (!text) return [];
-    const str = String(text);
-    const tokens = [];
-    const regex = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
-    let last = 0;
-    let match;
-    while ((match = regex.exec(str)) !== null) {
-      if (match.index > last) {
-        tokens.push({ type: 'text', value: str.slice(last, match.index) });
-      }
-      if (match[1] !== undefined) {
-        tokens.push({ type: 'display', value: match[1] });
-      } else {
-        tokens.push({ type: 'inline', value: match[2] });
-      }
-      last = match.index + match[0].length;
-    }
-    if (last < str.length) {
-      tokens.push({ type: 'text', value: str.slice(last) });
-    }
-    return tokens;
-  }, [text]);
-
-  return (
-    <>
-      {parts.map((part, idx) => {
-        if (part.type === 'text') {
-          return <React.Fragment key={idx}>{part.value}</React.Fragment>;
-        }
-        const displayMode = part.type === 'display';
-        let html = '';
-        try {
-          html = katex.renderToString(part.value, {
-            displayMode,
-            throwOnError: false,
-            strict: false,
-          });
-        } catch {
-          html = part.value;
-        }
-        if (displayMode) {
-          return (
-            <div
-              key={idx}
-              className="math-scroll"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          );
-        }
-        return (
-          <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />
-        );
-      })}
-    </>
-  );
+  const nodes = useMemo(() => (text ? parse(String(text)) : []), [text]);
+  return <>{nodes}</>;
 }

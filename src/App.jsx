@@ -33,15 +33,35 @@ const STORAGE_READ = 'ssp_read_sections_v1';
 function loadJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    if (!raw) return fallback;
+    const v = JSON.parse(raw);
+    const ok =
+      v != null &&
+      typeof v === typeof fallback &&
+      Array.isArray(v) === Array.isArray(fallback);
+    return ok ? v : fallback;
   } catch {
     return fallback;
   }
 }
 
+function saveJson(key, v) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
+}
+
+function getInitialLectureId() {
+  const hash = (window.location.hash || '').replace(/^#/, '');
+  if (hash && lectures.some((l) => l.id === hash)) return hash;
+  return lectures[0]?.id || null;
+}
+
 export default function App() {
   const [view, setView] = useState('lecture'); // 'lecture' | 'cram' | 'mistakes'
-  const [activeId, setActiveId] = useState(lectures[0]?.id || null);
+  const [activeId, setActiveId] = useState(getInitialLectureId);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setTheme] = useState(() => loadJson(STORAGE_THEME, 'light'));
@@ -51,24 +71,49 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
+    saveJson(STORAGE_THEME, theme);
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_ANSWERS, JSON.stringify(answers));
+    saveJson(STORAGE_ANSWERS, answers);
   }, [answers]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_MISTAKES, JSON.stringify(mistakes));
+    saveJson(STORAGE_MISTAKES, mistakes);
   }, [mistakes]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_READ, JSON.stringify(readSections));
+    saveJson(STORAGE_READ, readSections);
   }, [readSections]);
 
   useEffect(() => {
     if (!activeId && lectures.length > 0) setActiveId(lectures[0].id);
-  }, [activeId]);
+    if (activeId && view === 'lecture' && window.location.hash !== `#${activeId}`) {
+      window.history.replaceState(null, '', `#${activeId}`);
+    }
+  }, [activeId, view]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = (window.location.hash || '').replace(/^#/, '');
+      if (id && lectures.some((l) => l.id === id)) {
+        setView('lecture');
+        setActiveId(id);
+      }
+    };
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   const activeIdx = useMemo(
     () => lectures.findIndex((l) => l.id === activeId),
@@ -376,7 +421,7 @@ export default function App() {
                         <CheckCircle2 size={13} color="var(--success)" />
                       )}
                       <span>
-                        {idx + 1}. {sec.title}
+                        {idx + 1}. <MathText text={sec.title} />
                       </span>
                     </button>
                   ))}
@@ -390,7 +435,11 @@ export default function App() {
                   </h2>
                   <div className="exam-grid">
                     {activeLecture.examHighlights.map((h, i) => (
-                      <div className="exam-item" key={i}>
+                      <div
+                        className="exam-item"
+                        key={i}
+                        data-kind={/必|常考|核心/.test(h.tag || '') ? 'must' : /易|陷阱|勘誤|更正/.test(h.tag || '') ? 'warn' : 'info'}
+                      >
                         <div className="exam-item-head">
                           <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span className="exam-tag">{h.tag || '重點'}</span>

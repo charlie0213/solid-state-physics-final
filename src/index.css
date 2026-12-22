@@ -1209,3 +1209,109 @@ a:hover {
     padding: 0 12px;
   }
 }
+
+
+/* ===== Design refresh (Claude Sonnet 5.6 Aesthetic Upgrade) ===== */
+:root{
+  --bg:#f7f6f2; --surface:#fff; --surface-alt:#f1f0ec; --border:#e6e3da;
+  --text:#1a2033; --text-muted:#525b70; --text-soft:#687187;
+  --primary:#3451d1; --primary-soft:#edf0fd; --primary-hover:#263fb0; --on-primary:#fff;
+  --accent:#0f766e; --success:#047857;
+  --radius:18px; --radius-sm:11px;
+  --shadow-sm:0 1px 2px rgba(26,32,51,.05),0 4px 14px rgba(26,32,51,.04);
+  --shadow-md:0 4px 10px rgba(26,32,51,.06),0 18px 40px rgba(26,32,51,.10);
+  --font-serif:"Noto Serif TC",Georgia,serif;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0c101a; --surface:#141a28; --surface-alt:#1c2435; --border:#29334a;
+  --text:#e8edf7; --text-muted:#aab5cc; --text-soft:#8f9cb8;
+  --primary:#8ea6ff; --primary-soft:#1d2750; --primary-hover:#b0c0ff; --on-primary:#0c101a;
+  --accent:#2dd4bf; --success:#34d399;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4); --shadow-md:0 16px 40px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+.btn-primary,.filter-chip.active,.widget-chip.active{color:var(--on-primary)}
+
+/* 排版與教科書層次 */
+.hero-title,.section-title,.brand-title,.exam-radar-title{font-family:var(--font-serif)}
+.hero-title{font-size:clamp(22px,3vw,30px);letter-spacing:.01em;text-wrap:balance}
+.section-title{letter-spacing:.01em;text-wrap:balance}
+.plain-block{letter-spacing:.015em;line-height:1.9;line-break:strict}
+.plain-block p,.board-note,.exam-item-detail,.quiz-feedback>div:nth-child(2){white-space:pre-line}
+strong{font-weight:700}
+.plain-block strong{background:linear-gradient(transparent 62%,color-mix(in srgb,#f5c542 35%,transparent) 0)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,currentColor 9%,transparent)}
+
+/* 頂欄與側欄 */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.sidebar-header{background:linear-gradient(160deg,var(--primary-soft),var(--surface) 70%)}
+.lecture-item{position:relative;padding-left:13px}
+.lecture-item.active{border-color:transparent}
+.lecture-item.active::before{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--primary)}
+.sidebar-scroll{scrollbar-width:thin;scrollbar-color:var(--border) transparent;overscroll-behavior:contain}
+
+/* 卡片與留白 */
+.hero-card{position:relative;overflow:hidden;padding:30px 32px;background:radial-gradient(520px 220px at 100% 0,var(--primary-soft),transparent 70%),var(--surface)}
+.hero-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent),#e9a23b)}
+.section-card{padding:30px 32px;margin-bottom:32px}
+.section-step{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent-soft)}
+
+/* 木框綠黑板 */
+.board-wrapper{
+  --board-text:#eef4ec;
+  background:
+    radial-gradient(ellipse 60% 40% at 18% 12%,rgba(255,255,255,.055),transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 80%,rgba(255,255,255,.035),transparent 70%),
+    linear-gradient(165deg,#1d3a33,#142a26);
+  border:7px solid #7a5b3e;border-radius:14px;
+  box-shadow:inset 0 0 46px rgba(0,0,0,.38),0 10px 26px rgba(26,32,51,.16);
+}
+[data-theme="dark"] .board-wrapper{background:linear-gradient(165deg,#152a26,#0e1d1b);border-color:#4a3828}
+.board-header{color:#fde68a;border-bottom-color:rgba(255,255,255,.18)}
+.board-step-row{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.math-scroll{scrollbar-width:thin;scrollbar-color:rgba(127,140,160,.45) transparent}
+
+/* 考試雷達三色分類 */
+.exam-radar{background:linear-gradient(180deg,var(--warning-bg),var(--surface) 85%)}
+.exam-item{--kind:#d97706;border-left:4px solid var(--kind)}
+.exam-item[data-kind="must"]{--kind:#dc2626}
+.exam-item[data-kind="info"]{--kind:#3b82f6}
+.exam-item .exam-tag{color:var(--text);border-color:var(--kind);background:color-mix(in srgb,var(--kind) 14%,transparent)}
+
+/* 測驗卡片 */
+.quiz-card{background:var(--surface);box-shadow:var(--shadow-sm);padding:20px}
+.quiz-opt{background:var(--surface-alt);border-color:transparent;border-radius:12px;padding:12px 14px}
+.quiz-opt>span:nth-child(2){min-width:0;overflow-x:auto;overflow-y:hidden}
+.opt-key{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;background:var(--surface);font-size:12px}
+.quiz-feedback{animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+
+/* 互動實驗室 */
+.widget-card{padding:20px;border-radius:14px;box-shadow:var(--shadow-md)}
+.widget-presets{padding:4px;gap:4px;background:var(--surface-alt);border-radius:14px}
+.widget-chip{border-color:transparent;background:transparent;min-height:32px;transition:.15s}
+.widget-chip.active{background:var(--primary);box-shadow:0 2px 8px color-mix(in srgb,var(--primary) 35%,transparent)}
+.widget-slider-label input[type="range"]{width:min(220px,45vw);height:28px;cursor:pointer}
+.widget-badge,.mini-pct,.progress-row{font-variant-numeric:tabular-nums}
+.diagram-box{border:1px solid #e6e3da;box-shadow:inset 0 1px 4px rgba(26,32,51,.06)}
+
+/* 微互動與無障礙 */
+.pager-btn,.toc-chip{transition:transform .15s,box-shadow .15s,border-color .15s,color .15s}
+.pager-btn:hover,.toc-chip:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+:where(button,a,input):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* RWD */
+@media (max-width:960px){
+  .hero-card,.section-card{padding:20px 16px}
+  .sidebar{width:min(320px,86vw);padding-bottom:env(safe-area-inset-bottom)}
+}
+@media (max-width:640px){
+  .hide-mobile{display:none!important}
+  .board-wrapper{border-width:4px;margin-inline:-6px}
+  .diagram-box>svg{min-width:520px}
+  .search-input{font-size:16px}
+  .modal-backdrop{padding:12px 8px}
+  .modal-panel{max-height:85dvh}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

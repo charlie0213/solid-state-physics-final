@@ -1,5 +1,16 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { MathText } from './MathText.jsx';
+
+function stripMarkup(text) {
+  return String(text || '')
+    .replace(/\$\$[\s\S]+?\$\$/g, ' [公式] ')
+    .replace(/\$([^$\n]+?)\$/g, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 export default function SearchModal({ open, onClose, lectures, onJump }) {
   const [query, setQuery] = useState('');
@@ -27,6 +38,16 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
     if (!q) return [];
     const hits = [];
     lectures.forEach((lec) => {
+      const ov = String(lec.overview || '');
+      if (`${lec.code} ${lec.title} ${ov}`.toLowerCase().includes(q)) {
+        hits.push({
+          lectureId: lec.id,
+          sectionId: null,
+          meta: `${lec.code} · 本集總覽`,
+          title: lec.title,
+          snippet: stripMarkup(ov).slice(0, 100) + '…',
+        });
+      }
       (lec.examHighlights || []).forEach((h) => {
         const hay = `${h.title} ${h.detail} ${h.tag}`.toLowerCase();
         if (hay.includes(q)) {
@@ -35,7 +56,7 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
             sectionId: null,
             meta: `${lec.code} · 考點提醒`,
             title: h.title,
-            snippet: h.detail,
+            snippet: stripMarkup(h.detail).slice(0, 110),
           });
         }
       });
@@ -44,13 +65,17 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
           ? sec.plainExplanation.join(' ')
           : String(sec.plainExplanation || '');
         const tips = (sec.teacherTips || []).join(' ');
-        const hay = `${sec.title} ${plain} ${tips}`.toLowerCase();
+        const boardText = (sec.boardContent || [])
+          .map((b) => [b.label, b.note, b.text, b.caption].filter(Boolean).join(' '))
+          .join(' ');
+        const hay = `${sec.title} ${plain} ${tips} ${boardText}`.toLowerCase();
         if (hay.includes(q)) {
-          const idx = plain.toLowerCase().indexOf(q);
+          const cleanPlain = stripMarkup(`${plain} ${boardText}`);
+          const idx = cleanPlain.toLowerCase().indexOf(q);
           const snippet =
             idx >= 0
-              ? plain.slice(Math.max(0, idx - 24), idx + 80)
-              : plain.slice(0, 90);
+              ? cleanPlain.slice(Math.max(0, idx - 24), idx + 82)
+              : cleanPlain.slice(0, 96);
           hits.push({
             lectureId: lec.id,
             sectionId: sec.id,
@@ -74,7 +99,7 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
           <input
             ref={inputRef}
             className="search-input"
-            placeholder="搜尋概念、名詞、考點（例：Fermi、Bloch、effective mass、布里淵區）..."
+            placeholder="搜尋概念、名詞、考點、板書說明（Ctrl+K 快速開啟）..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -83,6 +108,7 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
             className="icon-btn"
             style={{ padding: '4px 7px', border: 'none' }}
             onClick={onClose}
+            aria-label="關閉搜尋"
           >
             <X size={18} />
           </button>
@@ -108,7 +134,9 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
                 }}
               >
                 <div className="search-hit-meta">{hit.meta}</div>
-                <div className="search-hit-title">{hit.title}</div>
+                <div className="search-hit-title">
+                  <MathText text={hit.title} />
+                </div>
                 <div className="search-hit-snippet">{hit.snippet}</div>
               </button>
             ))

@@ -8,7 +8,7 @@ export default {
   youtubeId: 'V1TIwTMLwBw',
   youtubeUrl: 'https://www.youtube.com/watch?v=V1TIwTMLwBw',
   overview:
-    '本集是第八章與本學期的精簡總結課，聚焦於「本質載子遷移率（intrinsic mobility）」與「實驗量測能隙 $E_g$」兩大主題。前半段定義電子與電洞的遷移率 $\\mu_{e,h} = |v_{e,h}|/E$（Eq. 48），並與第六章 Eq. (43) 對照寫出半導體雙載子電導率 $\\sigma = ne\\mu_e + pe\\mu_h$（Eq. 49，老師特別提醒與作業 Problem 5 的雙能帶擬合相關）。接著代入第六章的漂移速度 $v = q\\tau E/m$ 得到 $\\mu_e = e\\tau_e/m_e$、$\\mu_h = e\\tau_h/m_h$（Eq. 50），從碰撞時間 $\\tau$ 的物理意義解釋為何低電阻率的金屬具有高遷移率、而半導體遷移率遠小於金屬。後半段結合本質載子濃度 Eq. (45) 與 Eq. (49)，說明在大溫度範圍內指數項 $\\exp(-E_g / 2k_B T)$ 遠比前置因子 $T^{3/2}$ 主導變化，推導出 $\\ln\\rho = \\text{constant} + (1/T)(E_g / 2k_B)$。最後示範實驗上最快量測能隙的方法：量測不同溫度下的電阻率 $\\rho(T)$，改作 $\\ln\\rho$ 對 $1/T$ 的 Arrhenius 直線圖，由擬合斜率 $E_g / (2k_B)$ 直接反推能隙，並與較複雜的光學吸收法做對比。',
+    '本集是第八章與本學期的精簡總結課，聚焦於「本質載子遷移率（intrinsic mobility）」與「實驗量測能隙 $E_g$」兩大主題。前半段定義電子與電洞的遷移率 $\\mu_{e,h} = |v_{e,h}|/E$（Eq. 48），並與第六章 Eq. (43) 對照寫出半導體雙載子電導率 $\\sigma = ne\\mu_e + pe\\mu_h$（Eq. 49，老師特別提醒與作業 Problem 5 的雙能帶擬合相關）。接著代入第六章的漂移速度 $v = q\\tau E/m$ 得到 $\\mu_e = e\\tau_e/m_e$、$\\mu_h = e\\tau_h/m_h$（Eq. 50），並補充重要物理更正：金屬電阻率極低是因為載子濃度 $n$ 極大，而非遷移率比半導體高（例如 Cu 約 30–40 cm²/V·s，而 Si 電子約 1400 cm²/V·s）。後半段結合本質載子濃度 Eq. (45) 與 Eq. (49)，說明在大溫度範圍內指數項 $\\exp(-E_g / 2k_B T)$ 遠比前置因子 $T^{3/2}$ 主導變化，推導出 $\\ln\\rho = \\text{constant} + (1/T)(E_g / 2k_B)$。最後示範實驗上最快量測能隙的方法：量測不同溫度下的電阻率 $\\rho(T)$，改作 $\\ln\\rho$ 對 $1/T$ 的 Arrhenius 直線圖，由擬合斜率 $E_g / (2k_B)$ 直接反推能隙，並與較複雜的光學吸收法做對比。',
   examHighlights: [
     {
       tag: '作業提示',
@@ -19,10 +19,10 @@ export default {
       seconds: 24,
     },
     {
-      tag: '觀念比較',
-      title: '金屬與半導體的碰撞時間 τ、電阻率 ρ 與遷移率 μ 關係',
+      tag: '易錯勘誤',
+      title: '碰撞時間 τ、遷移率 μ 與「金屬為何電阻率低」（更正課堂口誤）',
       detail:
-        '由 μ_e = e τ_e / m_e、μ_h = e τ_h / m_h（Eq. 50）可知：平均碰撞時間 τ 越長，代表電阻率 ρ 越小（越偏金屬特性），遷移率 μ 越大。因此金屬的遷移率遠大於半導體。',
+        '由 μ_e = e τ_e / m_e、μ_h = e τ_h / m_h（Eq. 50）可知：對同一材料、n 與 m* 固定時，τ 越長代表 ρ 越小、μ 越大。**重要更正**：比較不同材料時，金屬電阻率遠低於半導體是因為**載子濃度 n 極大**（~10²² cm⁻³），而非遷移率較高！實際室溫遷移率 Cu 約 30–40 cm²/V·s，Si 電子約 1400 cm²/V·s，GaAs 約 8500 cm²/V·s。',
       timestamp: '03:58',
       seconds: 238,
     },
@@ -121,7 +121,7 @@ export default {
       plainExplanation: [
         '為了看清楚遷移率 $\\mu$ 到底由哪些微觀物理量決定，我們回頭翻閱第六章推導過的**漂移速度（drift velocity）**公式：$v = q \\tau E / m$。這裡的 $q$ 是載子電荷量大小（電子與電洞皆為 $e$），$m$ 是有效質量，$\\tau$ 則是**碰撞時間（collision time）**——也就是載子連續兩次碰撞之間的平均間隔時間。',
         '把 $v = q \\tau E / m$ 直接代入剛剛的定義 Eq. (48)，分子與分母的電場 $E$ 剛好消掉，立刻得到 Eq. (50)：$\\mu_e = e \\tau_e / m_e$、$\\mu_h = e \\tau_h / m_h$。這告訴我們遷移率完全由載子的有效質量與平均碰撞時間決定，與外加電場大小無關（在線性歐姆區內）。',
-        '接著用生活直覺理解黑板上的黃筆結論：想像一顆電子在晶格裡奔跑，如果它撞到一次障礙物（例如聲子或雜質）後，可以跑很長一段時間才撞到下一次，代表平均碰撞時間 $\\tau$ **很長**。碰撞越少、阻礙就越小，材料就越不絕緣、越偏向金屬特性，也就是**電阻率 $\\rho$ 很小**；同時從 Eq. (50) 可知 $\\tau$ 大就代表**遷移率 $\\mu$ 很大**。因此，電阻率極低的**金屬**擁有非常大的遷移率；反觀電阻率大得多的**半導體**，其遷移率遠小於金屬。',
+        '接著用物理直覺理解碰撞時間 $\\tau$：**對同一種材料**（載子濃度 $n$ 與有效質量 $m^*$ 固定），平均碰撞時間 $\\tau$ 越長，代表散射越少、**電阻率 $\\rho$ 越小**，同時從 Eq. (50) 可知**遷移率 $\\mu$ 越大**。**特別更正（課堂口誤提醒）**：若把金屬跟半導體拿來比較，金屬電阻率極低是因為自由電子濃度 $n$ 極大（約 $10^{22}\\text{ cm}^{-3}$），**不是**因為金屬遷移率比半導體高！事實上室溫銅的遷移率僅約 $30\\text{–}40\\text{ cm}^2/(\\text{V}\\cdot\\text{s})$，反而遠低於 Si 電子（約 $1400\\text{ cm}^2/(\\text{V}\\cdot\\text{s})$）與 GaAs 電子（約 $8500\\text{ cm}^2/(\\text{V}\\cdot\\text{s})$）。',
       ],
       boardContent: [
         {
@@ -162,8 +162,8 @@ export default {
   </defs>
   <!-- Top box: Metal -->
   <rect x="20" y="18" width="560" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="36" y="42" font-family="sans-serif" font-weight="bold" font-size="13" fill="#0f172a">金屬（Metal）</text>
-  <text x="36" y="64" font-family="sans-serif" font-size="11.5" fill="#475569">ρ 極小 → τ 很長 → μ 很大</text>
+  <text x="36" y="42" font-family="sans-serif" font-weight="bold" font-size="13" fill="#0f172a">長碰撞時間（例：較低溫／高純度）</text>
+  <text x="36" y="64" font-family="sans-serif" font-size="11.5" fill="#475569">同材料固定 n, m*：τ 長 → ρ 小、μ 大</text>
   <circle cx="245" cy="52" r="5" fill="#1e293b"/>
   <circle cx="495" cy="52" r="5" fill="#1e293b"/>
   <line x1="252" y1="52" x2="485" y2="52" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-85-1)"/>
@@ -172,8 +172,8 @@ export default {
 
   <!-- Bottom box: Semiconductor -->
   <rect x="20" y="102" width="560" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="36" y="126" font-family="sans-serif" font-weight="bold" font-size="13" fill="#0f172a">半導體（Semiconductor）</text>
-  <text x="36" y="148" font-family="sans-serif" font-size="11.5" fill="#475569">ρ 大得多 → τ 較短 → μ 較小</text>
+  <text x="36" y="126" font-family="sans-serif" font-weight="bold" font-size="13" fill="#0f172a">短碰撞時間（例：高溫／多雜質）</text>
+  <text x="36" y="148" font-family="sans-serif" font-size="11.5" fill="#475569">同材料固定 n, m*：τ 短 → ρ 大、μ 小</text>
   <circle cx="245" cy="136" r="5" fill="#1e293b"/>
   <circle cx="315" cy="136" r="5" fill="#1e293b"/>
   <circle cx="395" cy="136" r="5" fill="#1e293b"/>
@@ -202,7 +202,7 @@ export default {
         },
         {
           id: 'ch8-5-q4',
-          question: '根據課堂上的結論，若某材料的電阻率 $\\rho$ 很小（越偏向金屬），其平均碰撞時間 $\\tau$ 與遷移率 $\\mu$ 的變化為何？',
+          question: '在同一種材料中（載子濃度 $n$ 與有效質量 $m^*$ 皆固定），若電阻率 $\\rho$ 變小，代表平均碰撞時間 $\\tau$ 與遷移率 $\\mu$ 如何變化？',
           options: [
             '$\\tau$ 變短、$\\mu$ 變小',
             '$\\tau$ 變短、$\\mu$ 變大',
@@ -211,7 +211,7 @@ export default {
           ],
           answerIndex: 2,
           explanation:
-            '電阻率 $\\rho$ 小代表載子撞擊後隔較久才會再次碰撞，即碰撞時間 $\\tau$ 長；由 Eq. (50) 可知 $\\mu \\propto \\tau$，因此遷移率 $\\mu$ 也越大。故金屬遷移率遠高於半導體。',
+            '同一材料 $n, m^*$ 固定時，$\\rho = m^*/(ne^2\\tau)$ 變小代表平均碰撞時間 $\\tau$ 變長；由 Eq. (50) $\\mu = e\\tau/m^*$ 可知 $\\mu \\propto \\tau$，因此遷移率 $\\mu$ 也會變大。注意：若跨材料比較「金屬 vs. 半導體」，金屬 $\\rho$ 低主要靠 $n$ 極大，不是靠 $\\mu$ 比半導體高。',
         },
       ],
     },

@@ -1,136 +1,86 @@
-import React, { useState, useMemo } from 'react';
-import { Flame, ExternalLink } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import ChapterFilter from './ChapterFilter.jsx';
+import HighlightList from './HighlightList.jsx';
 import { DisplayMath, MathText } from './MathText.jsx';
 
-export default function ExamCramView({ lectures, onJumpToLecture }) {
-  const [chapterFilter, setChapterFilter] = useState('all');
+const equationsOf = (lec) =>
+  (lec.sections || []).flatMap((s) => (s.boardContent || []).filter((b) => b.type === 'equation'));
 
-  const filtered = useMemo(() => {
-    if (chapterFilter === 'all') return lectures;
-    return lectures.filter((l) => String(l.chapter) === chapterFilter);
-  }, [lectures, chapterFilter]);
+export default function ExamCramView({ lectures }) {
+  const [chapter, setChapter] = useState('all');
+  const [show, setShow] = useState('both');
 
-  const totalHighlights = useMemo(
-    () => filtered.reduce((sum, l) => sum + (l.examHighlights?.length || 0), 0),
-    [filtered]
+  const list = useMemo(
+    () => lectures.filter((l) => chapter === 'all' || String(l.chapter) === chapter),
+    [lectures, chapter]
   );
+  const pointCount = list.reduce((n, l) => n + (l.examHighlights?.length || 0), 0);
+  const eqCount = list.reduce((n, l) => n + equationsOf(l).length, 0);
 
   return (
-    <div>
-      <div className="hero-card">
-        <div className="hero-pills">
-          <span className="pill pill-warning">
-            <Flame size={13} /> 考前速刷模式
-          </span>
-          <span className="pill">{filtered.length} 支影片</span>
-          <span className="pill">{totalHighlights} 條考點與注意事項</span>
+    <>
+      <header className="field page-hero">
+        <div className="wrap">
+          <h1>考前速刷</h1>
+          <p>
+            老師點名考點、注意事項與核心公式總整理。考前最後衝刺專用，直接把每一集黃建龍老師特別提醒的「會考／易錯／推導重點」和關鍵板書公式集中排好，點擊時間戳可直接跳回
+            YouTube 原片秒數確認。
+          </p>
         </div>
-        <h1 className="hero-title">老師點名考點、注意事項與核心公式總整理</h1>
-        <p className="hero-overview">
-          考前最後衝刺專用。直接把每一集黃建龍老師特別提醒的「會考／易錯／推導重點」和關鍵板書公式集中排好，點擊時間戳可直接跳回 YouTube 原片秒數確認。
-        </p>
-      </div>
+      </header>
 
-      <div className="filter-row">
-        {[
-          { k: 'all', label: '全部範圍 (CH6–CH8)' },
-          { k: '6', label: 'Chapter 6' },
-          { k: '7', label: 'Chapter 7' },
-          { k: '8', label: 'Chapter 8' },
-        ].map((item) => (
-          <button
-            key={item.k}
-            type="button"
-            className={`filter-chip ${chapterFilter === item.k ? 'active' : ''}`}
-            onClick={() => setChapterFilter(item.k)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {filtered.map((lec) => {
-        const keyEquations = [];
-        (lec.sections || []).forEach((sec) => {
-          (sec.boardContent || []).forEach((b) => {
-            if (b.type === 'equation') {
-              keyEquations.push({ sectionTitle: sec.title, ...b });
-            }
-          });
-        });
-
-        return (
-          <div className="section-card" key={lec.id}>
-            <div className="section-header">
-              <div>
-                <div className="section-step">
-                  {lec.code} · {lec.duration}
-                </div>
-                <h2 className="section-title">{lec.title}</h2>
-              </div>
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => onJumpToLecture(lec.id)}
-              >
-                打開完整教學
+      <div className="wrap">
+        <div className="filters">
+          <ChapterFilter value={chapter} onChange={setChapter} allLabel="全部範圍" />
+          <div className="segments" role="group" aria-label="顯示內容">
+            {[
+              ['both', '考點＋公式'],
+              ['points', `只看考點（${pointCount}）`],
+              ['eqs', `只看公式（${eqCount}）`],
+            ].map(([k, label]) => (
+              <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}>
+                {label}
               </button>
-            </div>
-
-            {lec.examHighlights && lec.examHighlights.length > 0 && (
-              <div className="exam-grid" style={{ marginBottom: 16 }}>
-                {lec.examHighlights.map((h, i) => (
-                  <div
-                    className="exam-item"
-                    key={i}
-                    data-kind={/必|常考|核心/.test(h.tag || '') ? 'must' : /易|陷阱|勘誤|更正/.test(h.tag || '') ? 'warn' : 'info'}
-                  >
-                    <div className="exam-item-head">
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span className="exam-tag">{h.tag || '重點'}</span>
-                        <span className="exam-item-title">
-                          <MathText text={h.title} />
-                        </span>
-                      </span>
-                      {h.timestamp && (
-                        <a
-                          className="ts-link"
-                          href={`${lec.youtubeUrl}&t=${h.seconds || 0}s`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {h.timestamp} <ExternalLink size={12} />
-                        </a>
-                      )}
-                    </div>
-                    <p className="exam-item-detail">
-                      <MathText text={h.detail} />
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {keyEquations.length > 0 && (
-              <div className="board-wrapper" style={{ marginTop: 10 }}>
-                <div className="board-header">
-                  <span>本集核心板書公式速覽（{keyEquations.length} 條）</span>
-                </div>
-                {keyEquations.map((eq, idx) => (
-                  <div className="board-item" key={idx}>
-                    {eq.label && (
-                      <div className="board-label">
-                        <MathText text={eq.label} />
-                      </div>
-                    )}
-                    <DisplayMath latex={eq.latex} />
-                  </div>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
-        );
-      })}
-    </div>
+        </div>
+
+        {list.map((lec) => {
+          const eqs = equationsOf(lec);
+          return (
+            <section className="cram" key={lec.id}>
+              <header>
+                <h2>
+                  <span className="num">{lec.code}</span>
+                  {lec.title}
+                </h2>
+                <span className="cram-time">{lec.duration}</span>
+                <a className="btn" href={`#${lec.id}`}>
+                  打開完整教學
+                </a>
+              </header>
+              <div className="cram-cols" data-show={show}>
+                {show !== 'eqs' && <HighlightList lecture={lec} />}
+                {show !== 'points' && eqs.length > 0 && (
+                  <div className="cram-eqs">
+                    <h3>本集核心板書公式速覽（{eqs.length} 條）</h3>
+                    {eqs.map((eq, i) => (
+                      <div className="cram-eq" key={i}>
+                        {eq.label && (
+                          <h4>
+                            <MathText text={eq.label} />
+                          </h4>
+                        )}
+                        <DisplayMath latex={eq.latex} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }

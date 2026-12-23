@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useId } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 
 function FermiDiracWidget() {
   const [temp, setTemp] = useState(300);
@@ -47,7 +46,7 @@ function FermiDiracWidget() {
     <div className="widget-card">
       <div className="widget-head">
         <span className="widget-title">
-          <SlidersHorizontal size={15} /> 互動實驗 1：費米-狄拉克分佈 f(E, T)
+          互動實驗 1：費米-狄拉克分佈 f(E, T)
         </span>
         <span className="widget-badge">T = {temp} K</span>
       </div>
@@ -63,12 +62,12 @@ function FermiDiracWidget() {
             onChange={(e) => setTemp(Number(e.target.value))}
           />
         </label>
-        <div className="widget-presets">
+        <div className="segments">
           {[0, 300, 1000, 3000].map((v) => (
             <button
               key={v}
               type="button"
-              className={`widget-chip ${temp === v ? 'active' : ''}`}
+              aria-pressed={temp === v}
               onClick={() => setTemp(v)}
             >
               {v} K
@@ -76,18 +75,18 @@ function FermiDiracWidget() {
           ))}
         </div>
       </div>
-      <div className="diagram-box">
+      <div className="figure">
         <svg viewBox="0 0 520 200" width="100%">
           <rect
             x={Math.max(48, efX - bandHalfPx)}
             y="18"
             width={Math.min(452, Math.max(2, bandHalfPx * 2))}
             height="148"
-            fill="#fef3c7"
+            fill="#ffe37a"
             opacity="0.85"
           />
-          <path d={fillD} fill="#3451d1" opacity="0.14" />
-          <path d={pathD} fill="none" stroke="#3451d1" strokeWidth="2.8" />
+          <path d={fillD} fill="#1f5fbf" opacity="0.14" />
+          <path d={pathD} fill="none" stroke="#1f5fbf" strokeWidth="2.8" />
           <line x1={efX} y1="18" x2={efX} y2="166" stroke="#dc2626" strokeDasharray="4 4" strokeWidth="1.6" />
           <text x={efX} y="14" textAnchor="middle" fontSize="11" fontWeight="700" fill="#dc2626">
             E<tspan dy="2" fontSize="8.5">F</tspan><tspan dy="-2"> = 5.0 eV</tspan>
@@ -145,23 +144,23 @@ function DosDimensionsWidget() {
     <div className="widget-card">
       <div className="widget-head">
         <span className="widget-title">
-          <SlidersHorizontal size={15} /> 互動實驗 2：1D / 2D / 3D 狀態密度 D(E) 比較
+          互動實驗 2：1D / 2D / 3D 狀態密度 D(E) 比較
         </span>
         <span className="widget-badge">{info.formula}</span>
       </div>
-      <div className="widget-presets" style={{ marginBottom: 10 }}>
+      <div className="segments">
         {[1, 2, 3].map((d) => (
           <button
             key={d}
             type="button"
-            className={`widget-chip ${dim === d ? 'active' : ''}`}
+            aria-pressed={dim === d}
             onClick={() => setDim(d)}
           >
             {d}D 系統
           </button>
         ))}
       </div>
-      <div className="diagram-box">
+      <div className="figure">
         <svg viewBox="0 0 520 198" width="100%">
           <defs>
             <clipPath id={clipId}>
@@ -171,10 +170,10 @@ function DosDimensionsWidget() {
           <path
             d={`${info.d} L 490,166 L ${info.startX},166 Z`}
             clipPath={`url(#${clipId})`}
-            fill="#0f766e"
+            fill="#0b7a55"
             opacity="0.22"
           />
-          <path d={info.d} fill="none" stroke="#0f766e" strokeWidth="3" />
+          <path d={info.d} fill="none" stroke="#0b7a55" strokeWidth="3" />
           <line x1="320" y1="22" x2="320" y2="166" stroke="#dc2626" strokeDasharray="4 4" strokeWidth="1.6" />
           <text x="320" y="16" textAnchor="middle" fontSize="11" fontWeight="700" fill="#dc2626">
             T = 0 時填滿至 E<tspan dy="2" fontSize="8.5">F</tspan>
@@ -224,12 +223,12 @@ function BandGapWidget() {
     };
     if (scheme === 'reduced') {
       return [
-        { d: mk(-1, 1, -1), color: '#3451d1' },
+        { d: mk(-1, 1, -1), color: '#1f5fbf' },
         { d: mk(-1, 1, 1), color: '#dc2626' },
       ];
     }
     return [
-      { d: mk(-1, 1, -1), color: '#3451d1' },
+      { d: mk(-1, 1, -1), color: '#1f5fbf' },
       { d: mk(1, 2, 1), color: '#dc2626' },
       { d: mk(-2, -1, 1), color: '#dc2626' },
     ];
@@ -239,7 +238,7 @@ function BandGapWidget() {
     <div className="widget-card">
       <div className="widget-head">
         <span className="widget-title">
-          <SlidersHorizontal size={15} /> 互動實驗 3：週期位能打開能隙 E<sub>g</sub> = 2|U<sub>G</sub>|
+          互動實驗 3：週期位能打開能隙 E<sub>g</sub> = 2|U<sub>G</sub>|
         </span>
         <span className="widget-badge">|U<sub>G</sub>| = {uVal.toFixed(1)} eV</span>
       </div>
@@ -255,24 +254,24 @@ function BandGapWidget() {
             onChange={(e) => setUVal(Number(e.target.value))}
           />
         </label>
-        <div className="widget-presets">
+        <div className="segments">
           <button
             type="button"
-            className={`widget-chip ${scheme === 'extended' ? 'active' : ''}`}
+            aria-pressed={scheme === 'extended'}
             onClick={() => setScheme('extended')}
           >
             Extended Zone
           </button>
           <button
             type="button"
-            className={`widget-chip ${scheme === 'reduced' ? 'active' : ''}`}
+            aria-pressed={scheme === 'reduced'}
             onClick={() => setScheme('reduced')}
           >
             Reduced Zone
           </button>
         </div>
       </div>
-      <div className="diagram-box">
+      <div className="figure">
         <svg viewBox={`0 0 ${W} ${H}`} width="100%">
           <rect x={cx - scaleX} y="16" width={scaleX * 2} height="170" fill="#dbeafe" opacity="0.38" />
           <line x1={cx - scaleX} y1="16" x2={cx - scaleX} y2="186" stroke="#64748b" strokeDasharray="4 4" />
@@ -323,12 +322,12 @@ function SemiconductorDopingWidget() {
     <div className="widget-card">
       <div className="widget-head">
         <span className="widget-title">
-          <SlidersHorizontal size={15} /> 互動實驗 4：半導體摻雜與費米能階 E<sub>F</sub> 移動
+          互動實驗 4：半導體摻雜與費米能階 E<sub>F</sub> 移動
         </span>
         <span className="widget-badge">T = {temp} K</span>
       </div>
       <div className="widget-controls">
-        <div className="widget-presets">
+        <div className="segments">
           {[
             { k: 'intrinsic', label: '本徵 (Intrinsic)' },
             { k: 'n', label: 'n-type（施體 Donor）' },
@@ -337,7 +336,7 @@ function SemiconductorDopingWidget() {
             <button
               key={item.k}
               type="button"
-              className={`widget-chip ${mode === item.k ? 'active' : ''}`}
+              aria-pressed={mode === item.k}
               onClick={() => setMode(item.k)}
             >
               {item.label}
@@ -356,9 +355,9 @@ function SemiconductorDopingWidget() {
           />
         </label>
       </div>
-      <div className="diagram-box">
+      <div className="figure">
         <svg viewBox="0 0 520 210" width="100%">
-          <rect x="60" y="18" width="400" height="40" fill="#dbeafe" stroke="#3451d1" rx="6" />
+          <rect x="60" y="18" width="400" height="40" fill="#dbeafe" stroke="#1f5fbf" rx="6" />
           <text x="72" y="42" fontSize="12" fontWeight="700" fill="#1e40af">
             導帶 Conduction Band (E<tspan dy="2" fontSize="9">c</tspan><tspan dy="-2">)</tspan>
           </text>
@@ -368,8 +367,8 @@ function SemiconductorDopingWidget() {
           </text>
           {mode === 'n' && (
             <>
-              <line x1="60" y1="74" x2="460" y2="74" stroke="#0f766e" strokeDasharray="6 4" strokeWidth="2" />
-              <text x="454" y="70" textAnchor="end" fontSize="11" fontWeight="700" fill="#0f766e">
+              <line x1="60" y1="74" x2="460" y2="74" stroke="#0b7a55" strokeDasharray="6 4" strokeWidth="2" />
+              <text x="454" y="70" textAnchor="end" fontSize="11" fontWeight="700" fill="#0b7a55">
                 Donor 能階 E<tspan dy="2" fontSize="8.5">d</tspan>
               </text>
             </>

@@ -1,0 +1,101 @@
+import React, { useMemo, useState } from 'react';
+import ChapterFilter from './ChapterFilter.jsx';
+import HighlightList from './HighlightList.jsx';
+import { DisplayMath, MathText } from './MathText.jsx';
+
+const equationsOf = (lec) =>
+  (lec.sections || []).flatMap((s) => (s.boardContent || []).filter((b) => b.type === 'equation'));
+
+export default function ExamCramView({ lectures }) {
+  const [chapter, setChapter] = useState('all');
+  const [show, setShow] = useState('both');
+
+  const list = useMemo(
+    () => lectures.filter((l) => chapter === 'all' || String(l.chapter) === chapter),
+    [lectures, chapter]
+  );
+  const pointCount = list.reduce((n, l) => n + (l.examHighlights?.length || 0), 0);
+  const eqCount = list.reduce((n, l) => n + equationsOf(l).length, 0);
+
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <h1>考前速刷</h1>
+          <p>
+            老師點名考點、注意事項與核心公式總整理。考前最後衝刺專用，直接把每一集黃建龍老師特別提醒的「會考／易錯／推導重點」和關鍵板書公式集中排好，點擊時間戳可直接跳回
+            YouTube 原片秒數確認。
+          </p>
+        </div>
+      </header>
+
+      <div className="page">
+        <div className="filters">
+          <ChapterFilter value={chapter} onChange={setChapter} allLabel="全部範圍" />
+          <div className="segments" role="group" aria-label="顯示內容">
+            {[
+              ['both', '考點＋公式'],
+              ['points', `只看考點（${pointCount}）`],
+              ['eqs', `只看公式（${eqCount}）`],
+            ].map(([k, label]) => (
+              <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <nav className="jump" aria-label="跳到某一集">
+          {list.map((lec) => (
+            <button
+              key={lec.id}
+              type="button"
+              data-ch={lec.chapter}
+              onClick={() =>
+                document.getElementById(`cram-${lec.id}`)?.scrollIntoView({ behavior: 'smooth' })
+              }
+            >
+              {lec.code.replace(/CH/g, '')}
+            </button>
+          ))}
+        </nav>
+
+        {list.map((lec) => {
+          const eqs = equationsOf(lec);
+          return (
+            <section className="cram" id={`cram-${lec.id}`} data-ch={lec.chapter} key={lec.id}>
+              <header>
+                <h2>
+                  <small>{lec.code}</small>
+                  {lec.title}
+                </h2>
+                <span className="cram-time">{lec.duration}</span>
+                <a className="btn" href={`#${lec.id}`}>
+                  打開完整教學
+                </a>
+              </header>
+              <div className="cram-cols" data-show={show}>
+                {show !== 'eqs' && <HighlightList lecture={lec} />}
+                {show !== 'points' && eqs.length > 0 && (
+                  <div className="cram-eqs">
+                    <h3>本集核心板書公式速覽（{eqs.length} 條）</h3>
+                    {eqs.map((eq, i) => (
+                      <div className="cram-eq" key={i}>
+                        {eq.label && (
+                          <h4>
+                            <MathText text={eq.label} />
+                          </h4>
+                        )}
+                        <DisplayMath latex={eq.latex} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}

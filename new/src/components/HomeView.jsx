@@ -43,7 +43,7 @@ export default function HomeView({ answers, readSections, lastLecture }) {
               </h2>
               <BandFigure chapter={ch} answers={answers} />
             </div>
-            <ul>
+            <ul className="lec-list">
               {ch.lectures.map((lec) => {
                 const t = tally(questionsOf(lec), answers);
                 const read = lec.sections.filter((s) => readSections[s.id]).length;

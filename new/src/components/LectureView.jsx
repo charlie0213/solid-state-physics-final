@@ -5,6 +5,7 @@ import { MathText } from './MathText.jsx';
 import BoardContent from './BoardContent.jsx';
 import HighlightList, { TimeLink } from './HighlightList.jsx';
 import QuizCard from './QuizCard.jsx';
+import { useStick } from '../lib/useStick.js';
 
 function Steps({ lecture, sectionId, answers, readSections }) {
   return (
@@ -41,9 +42,10 @@ function Steps({ lecture, sectionId, answers, readSections }) {
 
 function Overview({ lecture }) {
   const first = lecture.sections[0];
+  const lead = useStick(92);
   return (
     <div className="overview">
-      <div className="overview-lead">
+      <div className="overview-lead stick" ref={lead}>
         <h2>這一集在講什麼</h2>
         <p>
           <MathText text={lecture.overview} />
@@ -62,6 +64,8 @@ function Overview({ lecture }) {
 
 function Section({ lecture, index, answers, onSelect, onReset }) {
   const sec = lecture.sections[index];
+  const explain = useStick(92);
+  const board = useStick(92);
   return (
     <>
       <header className="sec-head">
@@ -77,7 +81,7 @@ function Section({ lecture, index, answers, onSelect, onReset }) {
       </header>
 
       <div className="sec-cols">
-        <div className="explain">
+        <div className="explain stick" ref={explain}>
           {[].concat(sec.plainExplanation).map((p, i) => (
             <p key={i}>
               <MathText text={p} />
@@ -96,7 +100,9 @@ function Section({ lecture, index, answers, onSelect, onReset }) {
             </div>
           )}
         </div>
-        <BoardContent items={sec.boardContent} />
+        <div className="stick" ref={board}>
+          <BoardContent items={sec.boardContent} />
+        </div>
       </div>
 
       {sec.quiz?.length > 0 && (

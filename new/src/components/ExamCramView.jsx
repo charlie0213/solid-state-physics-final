@@ -2,9 +2,52 @@ import React, { useMemo, useState } from 'react';
 import ChapterFilter from './ChapterFilter.jsx';
 import HighlightList from './HighlightList.jsx';
 import { DisplayMath, MathText } from './MathText.jsx';
+import { useStick } from '../lib/useStick.js';
 
 const equationsOf = (lec) =>
   (lec.sections || []).flatMap((s) => (s.boardContent || []).filter((b) => b.type === 'equation'));
+
+function CramLecture({ lecture, show }) {
+  const eqs = equationsOf(lecture);
+  const points = useStick(76);
+  const formulas = useStick(76);
+  return (
+    <section className="cram" id={`cram-${lecture.id}`} data-ch={lecture.chapter}>
+      <header>
+        <h2>
+          <small>{lecture.code}</small>
+          {lecture.title}
+        </h2>
+        <span className="cram-time">{lecture.duration}</span>
+        <a className="btn" href={`#${lecture.id}`}>
+          打開完整教學
+        </a>
+      </header>
+      <div className="cram-cols" data-show={show}>
+        {show !== 'eqs' && (
+          <div className="stick" ref={points}>
+            <HighlightList lecture={lecture} />
+          </div>
+        )}
+        {show !== 'points' && eqs.length > 0 && (
+          <div className="cram-eqs stick" ref={formulas}>
+            <h3>本集核心板書公式速覽（{eqs.length} 條）</h3>
+            {eqs.map((eq, i) => (
+              <div className="cram-eq" key={i}>
+                {eq.label && (
+                  <h4>
+                    <MathText text={eq.label} />
+                  </h4>
+                )}
+                <DisplayMath latex={eq.latex} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export default function ExamCramView({ lectures }) {
   const [chapter, setChapter] = useState('all');
@@ -60,41 +103,9 @@ export default function ExamCramView({ lectures }) {
           ))}
         </nav>
 
-        {list.map((lec) => {
-          const eqs = equationsOf(lec);
-          return (
-            <section className="cram" id={`cram-${lec.id}`} data-ch={lec.chapter} key={lec.id}>
-              <header>
-                <h2>
-                  <small>{lec.code}</small>
-                  {lec.title}
-                </h2>
-                <span className="cram-time">{lec.duration}</span>
-                <a className="btn" href={`#${lec.id}`}>
-                  打開完整教學
-                </a>
-              </header>
-              <div className="cram-cols" data-show={show}>
-                {show !== 'eqs' && <HighlightList lecture={lec} />}
-                {show !== 'points' && eqs.length > 0 && (
-                  <div className="cram-eqs">
-                    <h3>本集核心板書公式速覽（{eqs.length} 條）</h3>
-                    {eqs.map((eq, i) => (
-                      <div className="cram-eq" key={i}>
-                        {eq.label && (
-                          <h4>
-                            <MathText text={eq.label} />
-                          </h4>
-                        )}
-                        <DisplayMath latex={eq.latex} />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          );
-        })}
+        {list.map((lec) => (
+          <CramLecture key={lec.id} lecture={lec} show={show} />
+        ))}
       </div>
     </>
   );

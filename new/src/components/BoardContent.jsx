@@ -3,6 +3,16 @@ import { Maximize2, X } from 'lucide-react';
 import { BlockText, DisplayMath, MathText } from './MathText.jsx';
 import InteractiveWidget from './InteractiveWidgets.jsx';
 
+/** The lecture files write a step as a bare formula, or with its words under one of several keys. */
+function normalizeStep(step) {
+  if (typeof step === 'string') return { latex: step };
+  return {
+    text: step.text || step.title || step.desc || step.note,
+    latex: step.latex,
+    after: step.explain,
+  };
+}
+
 /** Diagrams fit the screen; on phones a button opens them large enough to read the labels. */
 function Diagram({ svg, label }) {
   const dialog = useRef(null);
@@ -35,14 +45,19 @@ function Body({ item }) {
     case 'derivation':
       return (
         <ol className="steps">
-          {(item.steps || []).map((st, i) => (
+          {(item.steps || []).map(normalizeStep).map((st, i) => (
             <li key={i}>
               {st.text && (
-                <div>
+                <div className={/^Step/.test(st.text) ? undefined : 'step-count'}>
                   <MathText text={st.text} />
                 </div>
               )}
               {st.latex && <DisplayMath latex={st.latex} />}
+              {st.after && (
+                <div className="board-note">
+                  <MathText text={st.after} />
+                </div>
+              )}
             </li>
           ))}
         </ol>

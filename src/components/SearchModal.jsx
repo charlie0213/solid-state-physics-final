@@ -1,49 +1,52 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { markText } from '../lib/marks.js';
+import { stripMarkup } from '../lib/text.js';
 import { MathText } from './MathText.jsx';
 
-function stripMarkup(text) {
-  return String(text || '')
-    .replace(/\$\$[\s\S]+?\$\$/g, ' [公式] ')
-    .replace(/\$([^$\n]+?)\$/g, '$1')
-    .replace(/\*\*/g, '')
-    .replace(/`/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const MAX_SHOWN = 40;
 
-export default function SearchModal({ open, onClose, lectures, onJump }) {
+export default function SearchModal({ open, onClose, lectures, marks, onOpenMark }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
 
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 40);
-    } else {
-      setQuery('');
-    }
-  }, [open]);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    const d = dialogRef.current;
+    if (open && !d.open) {
+      d.showModal();
+      inputRef.current?.focus();
+    } else if (!open && d.open) {
+      d.close();
+    }
+    if (!open) setQuery('');
+  }, [open]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     const hits = [];
+    marks.forEach((m) => {
+      const lec = lectures.find((l) => l.id === m.lec);
+      const source = markText(m);
+      if (!lec || !`${source} ${stripMarkup(source)}`.toLowerCase().includes(q)) return;
+      hits.push({
+        markId: m.id,
+        lectureId: lec.id,
+        sectionId: m.sec || null,
+        meta: `${lec.code}｜我的重點`,
+        title: source,
+        snippet: '',
+      });
+    });
     lectures.forEach((lec) => {
       const ov = String(lec.overview || '');
       if (`${lec.code} ${lec.title} ${ov}`.toLowerCase().includes(q)) {
         hits.push({
           lectureId: lec.id,
           sectionId: null,
-          meta: `${lec.code} · 本集總覽`,
+          meta: `${lec.code}｜本集總覽`,
           title: lec.title,
           snippet: stripMarkup(ov).slice(0, 100) + '…',
         });
@@ -54,7 +57,7 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
           hits.push({
             lectureId: lec.id,
             sectionId: null,
-            meta: `${lec.code} · 考點提醒`,
+            meta: `${lec.code}｜考點提醒`,
             title: h.title,
             snippet: stripMarkup(h.detail).slice(0, 110),
           });
@@ -79,70 +82,71 @@ export default function SearchModal({ open, onClose, lectures, onJump }) {
           hits.push({
             lectureId: lec.id,
             sectionId: sec.id,
-            meta: `${lec.code} · 課程段落`,
+            meta: `${lec.code}｜課程段落`,
             title: sec.title,
             snippet: snippet + '…',
           });
         }
       });
     });
-    return hits.slice(0, 30);
-  }, [query, lectures]);
+    return hits;
+  }, [query, lectures, marks]);
 
-  if (!open) return null;
+  const q = query.trim();
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="search-input-wrap">
-          <Search size={18} color="var(--text-soft)" />
+    <dialog
+      ref={dialogRef}
+      className="search"
+      aria-label="搜尋"
+      onClose={onClose}
+      onClick={(e) => e.target === dialogRef.current && onClose()}
+    >
+      <div className="search-in">
+        <div className="search-bar">
+          <Search size={20} aria-hidden="true" />
           <input
             ref={inputRef}
-            className="search-input"
-            placeholder="搜尋概念、名詞、考點、板書說明（Ctrl+K 快速開啟）..."
+            aria-label="搜尋全部內容"
+            placeholder="搜尋概念、名詞、考點、板書說明"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button
-            type="button"
-            className="icon-btn"
-            style={{ padding: '4px 7px', border: 'none' }}
-            onClick={onClose}
-            aria-label="關閉搜尋"
-          >
-            <X size={18} />
+          <button type="button" className="tool-btn" onClick={onClose} aria-label="關閉搜尋">
+            <X size={20} />
           </button>
         </div>
         <div className="search-results">
-          {!query.trim() ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-soft)', fontSize: 13.5 }}>
-              輸入關鍵字搜尋全 18 集內容、公式說明與老師考點提醒。
-            </div>
+          {!q ? (
+            <p className="search-msg">輸入關鍵字搜尋全 18 集內容、公式說明與老師考點提醒。</p>
           ) : results.length === 0 ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-soft)', fontSize: 13.5 }}>
-              找不到符合「{query}」的內容。
-            </div>
+            <p className="search-msg">找不到符合「{query}」的內容。</p>
           ) : (
-            results.map((hit, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="search-hit"
-                onClick={() => {
-                  onJump(hit.lectureId, hit.sectionId);
-                  onClose();
-                }}
-              >
-                <div className="search-hit-meta">{hit.meta}</div>
-                <div className="search-hit-title">
-                  <MathText text={hit.title} />
-                </div>
-                <div className="search-hit-snippet">{hit.snippet}</div>
-              </button>
-            ))
+            <>
+              <p className="search-msg">
+                找到 {results.length} 筆{results.length > MAX_SHOWN && `，顯示前 ${MAX_SHOWN} 筆`}
+              </p>
+              {results.slice(0, MAX_SHOWN).map((hit, i) => (
+                <a
+                  key={i}
+                  className="hit"
+                  href={`#${hit.sectionId || hit.lectureId}`}
+                  onClick={() => {
+                    if (hit.markId) onOpenMark(hit.markId);
+                    onClose();
+                  }}
+                >
+                  <span className="hit-meta">{hit.meta}</span>
+                  <span className="hit-title">
+                    <MathText text={hit.title} />
+                  </span>
+                  <span className="hit-snippet">{hit.snippet}</span>
+                </a>
+              ))}
+            </>
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

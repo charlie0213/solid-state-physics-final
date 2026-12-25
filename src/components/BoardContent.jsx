@@ -1,145 +1,124 @@
-import React from 'react';
-import { PenTool } from 'lucide-react';
-import { DisplayMath, MathText } from './MathText.jsx';
+import React, { useRef } from 'react';
+import { Maximize2, X } from 'lucide-react';
+import { BlockText, DisplayMath, MathText } from './MathText.jsx';
 import InteractiveWidget from './InteractiveWidgets.jsx';
 
-export default function BoardContent({ items }) {
-  if (!items || items.length === 0) return null;
+/** The lecture files write a step as a bare formula, or with its words under one of several keys. */
+function normalizeStep(step) {
+  if (typeof step === 'string') return { latex: step };
+  return {
+    text: step.text || step.title || step.desc || step.note,
+    latex: step.latex,
+    after: step.explain,
+  };
+}
 
+/** Diagrams fit the screen; on phones a button opens them large enough to read the labels. */
+function Diagram({ svg, label }) {
+  const dialog = useRef(null);
+  const html = { __html: svg || '' };
   return (
-    <div className="board-wrapper">
-      <div className="board-header">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <PenTool size={15} />
-          完整板書重排（KaTeX ＋ 清晰圖解）
-        </span>
-        <span style={{ fontSize: 11.5, opacity: 0.8 }}>左右可滑動檢視長公式</span>
-      </div>
+    <>
+      <div className="figure" dangerouslySetInnerHTML={html} />
+      <button type="button" className="btn zoom-open" onClick={() => dialog.current.showModal()}>
+        <Maximize2 size={16} aria-hidden="true" /> 放大看圖
+      </button>
+      <dialog
+        ref={dialog}
+        className="zoom"
+        aria-label={label || '放大圖'}
+        onClick={(e) => e.target === dialog.current && dialog.current.close()}
+      >
+        <button type="button" className="btn" onClick={() => dialog.current.close()}>
+          <X size={18} aria-hidden="true" /> 關閉
+        </button>
+        <div className="figure" dangerouslySetInnerHTML={html} />
+      </dialog>
+    </>
+  );
+}
 
-      {items.map((item, idx) => {
-        if (item.type === 'equation') {
-          return (
-            <div className="board-item" key={idx}>
-              {item.label && (
-                <div className="board-label">
-                  <MathText text={item.label} />
+function Body({ item }) {
+  switch (item.type) {
+    case 'equation':
+      return <DisplayMath latex={item.latex} />;
+    case 'derivation':
+      return (
+        <ol className="steps">
+          {(item.steps || []).map(normalizeStep).map((st, i) => (
+            <li key={i}>
+              {st.text && (
+                <div className={/^Step/.test(st.text) ? undefined : 'step-count'}>
+                  <MathText text={st.text} />
                 </div>
               )}
-              <DisplayMath latex={item.latex} />
-              {item.note && (
-                <div className="board-note" style={{ marginTop: 6 }}>
-                  <MathText text={item.note} />
+              {st.latex && <DisplayMath latex={st.latex} />}
+              {st.after && (
+                <div className="board-note">
+                  <MathText text={st.after} />
                 </div>
               )}
-            </div>
-          );
-        }
-
-        if (item.type === 'derivation') {
-          return (
-            <div className="board-item" key={idx}>
-              {item.label && (
-                <div className="board-label">
-                  <MathText text={item.label} />
-                </div>
-              )}
-              <div className="board-steps">
-                {(item.steps || []).map((st, sIdx) => (
-                  <div className="board-step-row" key={sIdx}>
-                    {st.text && (
-                      <div className="board-step-text">
-                        {sIdx + 1}. <MathText text={st.text} />
-                      </div>
-                    )}
-                    {st.latex && <DisplayMath latex={st.latex} />}
-                  </div>
+            </li>
+          ))}
+        </ol>
+      );
+    case 'note':
+      return <BlockText className="board-text" text={item.text} />;
+    case 'table':
+      return (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {(item.headers || []).map((h, i) => (
+                  <th key={i}>
+                    <MathText text={h} />
+                  </th>
                 ))}
-              </div>
-            </div>
-          );
-        }
+              </tr>
+            </thead>
+            <tbody>
+              {(item.rows || []).map((row, ri) => (
+                <tr key={ri}>
+                  {row.map((cell, ci) => (
+                    <td key={ci}>
+                      <MathText text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'diagram':
+      return <Diagram svg={item.svg} label={item.label} />;
+    case 'interactive':
+      return <InteractiveWidget widget={item.widget} />;
+    default:
+      return null;
+  }
+}
 
-        if (item.type === 'note') {
-          return (
-            <div className="board-item" key={idx}>
-              {item.label && (
-                <div className="board-label">
-                  <MathText text={item.label} />
-                </div>
-              )}
-              <div className="board-note">
-                <MathText text={item.text} />
-              </div>
-            </div>
-          );
-        }
-
-        if (item.type === 'table') {
-          return (
-            <div className="board-item" key={idx}>
-              {item.label && (
-                <div className="board-label">
-                  <MathText text={item.label} />
-                </div>
-              )}
-              <div className="board-table-wrap">
-                <table className="board-table">
-                  <thead>
-                    <tr>
-                      {(item.headers || []).map((h, hIdx) => (
-                        <th key={hIdx}>
-                          <MathText text={h} />
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(item.rows || []).map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        {row.map((cell, cIdx) => (
-                          <td key={cIdx}>
-                            <MathText text={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          );
-        }
-
-        if (item.type === 'diagram') {
-          return (
-            <div className="board-item" key={idx}>
-              {item.label && (
-                <div className="board-label">
-                  <MathText text={item.label} />
-                </div>
-              )}
-              <div
-                className="diagram-box"
-                dangerouslySetInnerHTML={{ __html: item.svg || '' }}
-              />
-              {item.caption && (
-                <div className="diagram-caption">
-                  <MathText text={item.caption} />
-                </div>
-              )}
-            </div>
-          );
-        }
-
-        if (item.type === 'interactive') {
-          return (
-            <div className="board-item" key={idx}>
-              <InteractiveWidget widget={item.widget} />
-            </div>
-          );
-        }
-
-        return null;
+export default function BoardContent({ items }) {
+  if (!items?.length) return null;
+  return (
+    <div className="board">
+      <h3>完整板書重排</h3>
+      {items.map((item, i) => {
+        const label = item.label || item.title;
+        const note = item.note || item.caption;
+        return (
+          <div className="board-item" data-type={item.type} key={i}>
+            {label && (
+              <h4>
+                <MathText text={label} />
+              </h4>
+            )}
+            <Body item={item} />
+            {note && <BlockText className="board-note" text={note} />}
+          </div>
+        );
       })}
     </div>
   );

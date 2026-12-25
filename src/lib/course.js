@@ -1,4 +1,4 @@
-import { lectures } from '../../../src/data/lectures/index.js';
+import { lectures } from '../data/lectures/index.js';
 
 export const CHAPTERS = [
   { n: 6, name: '自由電子費米氣體' },

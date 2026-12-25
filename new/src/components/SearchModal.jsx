@@ -1,20 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { markText } from '../lib/marks.js';
+import { stripMarkup } from '../lib/text.js';
 import { MathText } from './MathText.jsx';
 
 const MAX_SHOWN = 40;
 
-function stripMarkup(text) {
-  return String(text || '')
-    .replace(/\$\$[\s\S]+?\$\$/g, ' [公式] ')
-    .replace(/\$([^$\n]+?)\$/g, '$1')
-    .replace(/\*\*/g, '')
-    .replace(/`/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export default function SearchModal({ open, onClose, lectures }) {
+export default function SearchModal({ open, onClose, lectures, marks, onOpenMark }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
 
@@ -35,6 +27,19 @@ export default function SearchModal({ open, onClose, lectures }) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     const hits = [];
+    marks.forEach((m) => {
+      const lec = lectures.find((l) => l.id === m.lec);
+      const source = markText(m);
+      if (!lec || !`${source} ${stripMarkup(source)}`.toLowerCase().includes(q)) return;
+      hits.push({
+        markId: m.id,
+        lectureId: lec.id,
+        sectionId: m.sec || null,
+        meta: `${lec.code}｜我的重點`,
+        title: source,
+        snippet: '',
+      });
+    });
     lectures.forEach((lec) => {
       const ov = String(lec.overview || '');
       if (`${lec.code} ${lec.title} ${ov}`.toLowerCase().includes(q)) {
@@ -85,7 +90,7 @@ export default function SearchModal({ open, onClose, lectures }) {
       });
     });
     return hits;
-  }, [query, lectures]);
+  }, [query, lectures, marks]);
 
   const q = query.trim();
 
@@ -126,7 +131,10 @@ export default function SearchModal({ open, onClose, lectures }) {
                   key={i}
                   className="hit"
                   href={`#${hit.sectionId || hit.lectureId}`}
-                  onClick={onClose}
+                  onClick={() => {
+                    if (hit.markId) onOpenMark(hit.markId);
+                    onClose();
+                  }}
                 >
                   <span className="hit-meta">{hit.meta}</span>
                   <span className="hit-title">

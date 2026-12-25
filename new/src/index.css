@@ -195,7 +195,7 @@ main { margin-left: var(--nav); }
 .board .math-scroll .katex { font-size: 1.14em; }
 .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .steps li { counter-increment: step; font-size: 15px; }
-.steps li > div:first-child:not(.math-scroll) { font-weight: 500; }
+.steps li > div:first-child:not(.math-line) { font-weight: 500; }
 .step-count::before { content: counter(step) "."; margin-right: 6px; color: var(--c-text); font-weight: 800; }
 .steps li .math-scroll { margin-top: 6px; }
 .table-scroll { overflow-x: auto; border-radius: 14px; background: var(--sheet); }
@@ -289,6 +289,56 @@ main { margin-left: var(--nav); }
 .empty h2 { font-size: 24px; font-weight: 900; }
 .empty p { max-width: 34em; margin: 6px 0 20px; color: var(--muted); }
 
+/* Highlights: ink stays dark on every colour, in both themes */
+:root { --hl-y: #ffe27a; --hl-p: #ffc3d3; --hl-b: #b9defc; }
+mark { background: none; color: inherit; }
+mark[data-c], .math-scroll[data-c] { color: #1b1d2a; }
+mark[data-c] { padding: 0.1em 0; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark[data-c="y"], .math-scroll[data-c="y"], i[data-c="y"] { background: var(--hl-y); }
+mark[data-c="p"], .math-scroll[data-c="p"], i[data-c="p"] { background: var(--hl-p); }
+mark[data-c="b"], .math-scroll[data-c="b"], i[data-c="b"] { background: var(--hl-b); }
+.board .math-scroll[data-c="y"], .cram-eq .math-scroll[data-c="y"] { background: var(--hl-y); }
+.board .math-scroll[data-c="p"], .cram-eq .math-scroll[data-c="p"] { background: var(--hl-p); }
+.board .math-scroll[data-c="b"], .cram-eq .math-scroll[data-c="b"] { background: var(--hl-b); }
+main [data-h] { cursor: pointer; }
+button [data-h] { cursor: inherit; }
+i[data-c] { display: inline-block; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
+
+.markbar { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 26px; background: var(--ink); color: var(--bg); box-shadow: 0 6px 24px rgba(15, 16, 26, 0.35); white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.markbar button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: inherit; font-size: 15px; font-weight: 700; }
+.markbar button:hover, .markbar [aria-pressed="true"] { background: color-mix(in srgb, var(--bg) 20%, transparent); }
+.markbar span { padding: 0 8px 0 16px; font-size: 15px; }
+.markbar-note { padding: 14px 22px; font-size: 15px; }
+
+.sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 20px; padding: 14px 20px; border-radius: 20px; background: var(--soft); }
+.sync p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+.sync .btn { min-height: 44px; font-size: 15px; }
+.sync .btn:not(.btn-main) { background: var(--sheet); }
+.sync-form { justify-content: flex-start; align-items: flex-end; }
+.sync-form label { display: grid; flex: 1 1 200px; gap: 4px; font-size: 15px; font-weight: 700; }
+.sync-form input { width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--sheet); font-size: 16px; font-weight: 400; }
+.sync-form p { flex-basis: 100%; }
+
+.mark-search { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 0 20px; border: 2px solid var(--line); border-radius: 26px; }
+.mark-search:focus-within { border-color: var(--c-text); }
+.mark-search svg { flex: none; }
+.mark-search input { flex: 1; min-width: 0; height: 48px; border: 0; outline: 0; background: none; font-size: 17px; }
+.segments button:has(i) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.mark-group { margin-top: 28px; }
+.mark-group h2 { font-size: 20px; font-weight: 900; }
+.mark-group h2 small { display: block; color: var(--c-text); font-size: 15px; font-weight: 800; }
+.mark-group ul { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 10px; margin-top: 12px; list-style: none; }
+.mark-group li { display: flex; align-items: flex-start; min-width: 0; padding: 6px 6px 6px 20px; border-radius: 18px; background: var(--soft); }
+.mark-group li > a { flex: 1; min-width: 0; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.mark-text, .mark-text > span { display: block; overflow-x: auto; overflow-y: hidden; }
+.mark-text { max-height: 15em; line-height: 1.8; white-space: pre-line; }
+.mark-text > span + span { margin-top: 6px; }
+.mark-text > span:has(.math-scroll) mark { display: block; border-radius: 12px; }
+.mark-where { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--c-text); font-size: 14px; font-weight: 500; }
+.mark-group li > a:hover .mark-where { text-decoration: underline; }
+.mark-where svg { flex: none; }
+.howto { display: grid; gap: 8px; max-width: 40em; margin: 12px 0 22px; padding-left: 1.4em; }
+
 /* Search */
 dialog { padding: 0; border: 0; background: var(--bg); color: var(--ink); }
 dialog::backdrop { background: rgba(20, 21, 32, 0.6); }
@@ -366,7 +416,7 @@ dialog::backdrop { background: rgba(20, 21, 32, 0.6); }
   .points li { padding: 14px 16px; }
   .sec-cols { gap: 28px; margin-top: 14px; }
   .board { margin-inline: -18px; padding: 20px 12px 24px; border-radius: 0; }
-  .board > h3, .board h4, .board-text, .board-note, .steps li > div:not(.math-scroll) { margin-inline: 6px; }
+  .board > h3, .board h4, .board-text, .board-note, .steps li > div:not(.math-line) { margin-inline: 6px; }
   .math-scroll { padding: 12px 10px; }
   .board .math-scroll .katex { font-size: 1.08em; }
   .figure { padding: 10px; }
@@ -401,6 +451,8 @@ dialog::backdrop { background: rgba(20, 21, 32, 0.6); }
   .cram-time { flex: 1; }
   .cram-cols[data-show] { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cram-eqs { margin-inline: -8px; padding: 16px 12px; }
+  .markbar { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .mainnav { gap: 0; padding-inline: 3px; }
   .search { margin-top: 8px; }
   .search-in { max-height: calc(100dvh - 24px); }
 }
@@ -417,6 +469,7 @@ dialog::backdrop { background: rgba(20, 21, 32, 0.6); }
 @media (max-width: 360px) {
   .explain > p, .board-text li, .board-text p, .q-text > div { overflow: auto hidden; }
   .segments button { font-size: 13px; }
+  .nav-link { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

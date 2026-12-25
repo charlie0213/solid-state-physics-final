@@ -2,10 +2,11 @@ import React, { useMemo, useState } from 'react';
 import ChapterFilter from './ChapterFilter.jsx';
 import HighlightList from './HighlightList.jsx';
 import { DisplayMath, MathText } from './MathText.jsx';
+import Scope from './Scope.jsx';
 import { useStick } from '../lib/useStick.js';
 
 const equationsOf = (lec) =>
-  (lec.sections || []).flatMap((s) => (s.boardContent || []).filter((b) => b.type === 'equation'));
+  (lec.sections || []).flatMap((s) => (s.boardContent || []).filter((b) => b.type === 'equation').map((b) => ({ ...b, sec: s.id })));
 
 function CramLecture({ lecture, show }) {
   const eqs = equationsOf(lecture);
@@ -26,7 +27,9 @@ function CramLecture({ lecture, show }) {
       <div className="cram-cols" data-show={show}>
         {show !== 'eqs' && (
           <div className="stick" ref={points}>
-            <HighlightList lecture={lecture} />
+            <Scope lec={lecture.id}>
+              <HighlightList lecture={lecture} />
+            </Scope>
           </div>
         )}
         {show !== 'points' && eqs.length > 0 && (
@@ -34,12 +37,14 @@ function CramLecture({ lecture, show }) {
             <h3>本集核心板書公式速覽（{eqs.length} 條）</h3>
             {eqs.map((eq, i) => (
               <div className="cram-eq" key={i}>
-                {eq.label && (
-                  <h4>
-                    <MathText text={eq.label} />
-                  </h4>
-                )}
-                <DisplayMath latex={eq.latex} />
+                <Scope lec={lecture.id} sec={eq.sec}>
+                  {eq.label && (
+                    <h4>
+                      <MathText text={eq.label} />
+                    </h4>
+                  )}
+                  <DisplayMath latex={eq.latex} />
+                </Scope>
               </div>
             ))}
           </div>

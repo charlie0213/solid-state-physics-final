@@ -1,21 +1,28 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BookX, House, Moon, Search, Sun, Zap } from 'lucide-react';
+import { BookX, Highlighter, House, Moon, Search, Sun, Zap } from 'lucide-react';
 import { lectures, parseHash } from './lib/course.js';
+import { MarksContext } from './lib/marks.js';
+import { useMarkStore } from './lib/useMarkStore.js';
 import { useStored } from './lib/storage.js';
 import HomeView from './components/HomeView.jsx';
 import LectureView from './components/LectureView.jsx';
 import ExamCramView from './components/ExamCramView.jsx';
 import MistakeNotebook from './components/MistakeNotebook.jsx';
+import MarkBar from './components/MarkBar.jsx';
+import MarksView from './components/MarksView.jsx';
 import SearchModal from './components/SearchModal.jsx';
 
 const NAV = [
   { view: 'home', label: '總覽', Icon: House },
   { view: 'cram', label: '考前速刷', Icon: Zap },
   { view: 'mistakes', label: '錯題本', Icon: BookX },
+  { view: 'marks', label: '重點', Icon: Highlighter },
 ];
 
 export default function App() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
+  const marks = useMarkStore();
+  const [focusMark, setFocusMark] = useState(null); // { id }: a highlight to scroll to
   const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setTheme] = useStored('ssp_theme_v1', 'light');
   const [answers, setAnswers] = useStored('ssp_quiz_answers_v1', {});
@@ -50,6 +57,20 @@ export default function App() {
     window.scrollTo(0, stage ? stage.getBoundingClientRect().top + window.scrollY : 0);
   }, [route, setLastLecture]);
 
+  // Runs after the scroll above, so that the highlight wins over the top of its section.
+  useEffect(() => {
+    if (!focusMark || route.view !== 'lecture') return;
+    const el = document.querySelector(`main [data-h="${focusMark.id}"]`);
+    setFocusMark(null);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll(`main [data-h="${focusMark.id}"]`).forEach((m) =>
+      m.animate?.([{ opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], 900)
+    );
+  }, [route, focusMark]);
+
+  const openMark = useCallback((id) => setFocusMark({ id }), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const selectAnswer = (question, optIdx) => {
@@ -82,6 +103,7 @@ export default function App() {
   ));
 
   return (
+    <MarksContext.Provider value={marks.index}>
     <div className="shell">
       <nav className="mainnav" aria-label="主要頁面">
         {navLinks}
@@ -112,6 +134,9 @@ export default function App() {
             onClearAll={() => setMistakes([])}
           />
         )}
+        {route.view === 'marks' && (
+          <MarksView lectures={lectures} store={marks} onOpen={openMark} />
+        )}
         {route.view === 'lecture' && (
           <LectureView
             key={route.lectureId}
@@ -126,7 +151,15 @@ export default function App() {
         )}
       </main>
 
-      <SearchModal open={searchOpen} onClose={closeSearch} lectures={lectures} />
+      <SearchModal
+        open={searchOpen}
+        onClose={closeSearch}
+        lectures={lectures}
+        marks={marks.list}
+        onOpenMark={openMark}
+      />
+      <MarkBar store={marks} />
     </div>
+    </MarksContext.Provider>
   );
 }

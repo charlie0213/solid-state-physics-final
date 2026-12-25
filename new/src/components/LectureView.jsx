@@ -4,6 +4,7 @@ import { CHAPTERS, lectures, questionsOf, tally, toSeconds, videoAt } from '../l
 import { MathText } from './MathText.jsx';
 import BoardContent from './BoardContent.jsx';
 import HighlightList, { TimeLink } from './HighlightList.jsx';
+import Scope from './Scope.jsx';
 import QuizCard from './QuizCard.jsx';
 import { useStick } from '../lib/useStick.js';
 
@@ -201,16 +202,20 @@ export default function LectureView({
 
       <div className="stage" key={sectionId || 'overview'}>
         {index < 0 ? (
-          <Overview lecture={lecture} />
+          <Scope lec={lecture.id}>
+            <Overview lecture={lecture} />
+          </Scope>
         ) : (
           <>
-            <Section
-              lecture={lecture}
-              index={index}
-              answers={answers}
-              onSelect={onSelect}
-              onReset={onReset}
-            />
+            <Scope lec={lecture.id} sec={sectionId}>
+              <Section
+                lecture={lecture}
+                index={index}
+                answers={answers}
+                onSelect={onSelect}
+                onReset={onReset}
+              />
+            </Scope>
             <footer className="sec-foot">
               <a className="btn" href={`#${backId}`}>
                 <ArrowLeft size={18} aria-hidden="true" /> {index > 0 ? '上一段' : '考點'}

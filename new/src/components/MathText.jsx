@@ -1,70 +1,125 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import katex from 'katex';
+import { MarksContext, ScopeContext, rememberSource, textKey, tokenize } from '../lib/marks.js';
 
-export function DisplayMath({ latex, className = '' }) {
-  const html = useMemo(() => {
+const cache = new Map();
+
+/** Formula markup, drawn once per formula however often its text is shown again. */
+function tex(src, displayMode) {
+  const key = (displayMode ? 'D' : 'I') + src;
+  if (!cache.has(key)) {
+    let html;
     try {
-      return katex.renderToString(latex || '', {
-        displayMode: true,
-        throwOnError: false,
-        strict: false,
-      });
+      html = katex.renderToString(src, { displayMode, throwOnError: false, strict: false });
     } catch {
-      return `<span class="math-err">${latex}</span>`;
+      html = src.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     }
-  }, [latex]);
+    cache.set(key, { __html: html });
+  }
+  return cache.get(key);
+}
 
+/** The reader's marks on one text, plus the attributes that let a selection find it. */
+function useMarks(source, tokens) {
+  const scope = useContext(ScopeContext);
+  const marks = useContext(MarksContext);
+  return useMemo(() => {
+    if (!scope || !source) return { ranges: [], attrs: null };
+    const key = textKey(source);
+    rememberSource(key, tokens);
+    return {
+      ranges: marks.get(`${scope.lec}|${key}`) || [],
+      attrs: { 'data-mk': key, 'data-lec': scope.lec, 'data-sec': scope.sec },
+    };
+  }, [scope, marks, source, tokens]);
+}
+
+const markAt = (ranges, pos) => ranges.findLast?.((r) => r.s <= pos && pos < r.e)
+  ?? [...ranges].reverse().find((r) => r.s <= pos && pos < r.e);
+
+const Mark = ({ mark, children }) => (
+  <mark data-c={mark.c} data-h={mark.id}>
+    {children}
+  </mark>
+);
+
+function renderText(text, from, ranges, key) {
+  const cuts = new Set([0, text.length]);
+  ranges.forEach((r) =>
+    [r.s - from, r.e - from].forEach((p) => p > 0 && p < text.length && cuts.add(p))
+  );
+  const at = [...cuts].sort((a, b) => a - b);
+  return at.slice(0, -1).map((p, i) => {
+    const piece = text.slice(p, at[i + 1]);
+    const mark = markAt(ranges, from + p);
+    return mark ? (
+      <Mark key={`${key}-${p}`} mark={mark}>
+        {piece}
+      </Mark>
+    ) : (
+      piece
+    );
+  });
+}
+
+function render(tokens, ranges, cursor) {
+  return tokens.map((t, i) => {
+    if (t.kids) {
+      const Tag = t.type;
+      return <Tag key={i}>{render(t.kids, ranges, cursor)}</Tag>;
+    }
+    const from = cursor.pos;
+    if (t.type === 'text') {
+      cursor.pos += t.text.length;
+      return ranges.length ? renderText(t.text, from, ranges, i) : t.text;
+    }
+    cursor.pos += 1;
+    const mark = markAt(ranges, from);
+    const formula =
+      t.type === 'display' ? (
+        <div key={i} data-m="" className="math-scroll" dangerouslySetInnerHTML={tex(t.src, true)} />
+      ) : (
+        <span key={i} data-m="" dangerouslySetInnerHTML={tex(t.src, false)} />
+      );
+    return mark ? (
+      <Mark key={i} mark={mark}>
+        {formula}
+      </Mark>
+    ) : (
+      formula
+    );
+  });
+}
+
+/** A formula on its own line. It is marked whole. */
+export function DisplayMath({ latex }) {
+  const source = `$$${latex || ''}$$`;
+  const tokens = useMemo(() => [{ type: 'display', src: latex || '' }], [latex]);
+  const { ranges, attrs } = useMarks(source, tokens);
+  const mark = markAt(ranges, 0);
   return (
-    <div
-      className={`math-scroll ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div className="math-line" {...attrs}>
+      <div
+        className="math-scroll"
+        data-m=""
+        data-c={mark?.c}
+        data-h={mark?.id}
+        dangerouslySetInnerHTML={tex(latex || '', true)}
+      />
+    </div>
   );
-}
-
-const TOKEN = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\*\*((?:\$[^$\n]*\$|[\s\S])+?)\*\*|`([^`\n]+)`|~~([^\n]+?)~~/g;
-
-function tex(src, displayMode, key) {
-  let html = '';
-  try {
-    html = katex.renderToString(src, {
-      displayMode,
-      throwOnError: false,
-      strict: false,
-    });
-  } catch {
-    html = src;
-  }
-  return displayMode ? (
-    <div key={key} className="math-scroll" dangerouslySetInnerHTML={{ __html: html }} />
-  ) : (
-    <span key={key} dangerouslySetInnerHTML={{ __html: html }} />
-  );
-}
-
-function parse(str) {
-  const out = [];
-  let last = 0;
-  for (const m of str.matchAll(TOKEN)) {
-    if (m.index > last) out.push(str.slice(last, m.index));
-    const k = m.index;
-    if (m[1] !== undefined) out.push(tex(m[1], true, k));
-    else if (m[2] !== undefined) out.push(tex(m[2], false, k));
-    else if (m[3] !== undefined) out.push(<strong key={k}>{parse(m[3])}</strong>);
-    else if (m[4] !== undefined) out.push(<code key={k}>{parse(m[4])}</code>);
-    else out.push(<del key={k}>{parse(m[5])}</del>);
-    last = m.index + m[0].length;
-  }
-  if (last < str.length) out.push(str.slice(last));
-  return out;
 }
 
 /**
- * Renders mixed Chinese/English prose containing $$...$$, $...$, **bold**, `code` and ~~strike~~.
+ * Renders mixed Chinese/English prose containing $$...$$, $...$, **bold**, `code` and ~~strike~~,
+ * with the reader's marks on it.
  */
 export function MathText({ text }) {
-  const nodes = useMemo(() => (text ? parse(String(text)) : []), [text]);
-  return <>{nodes}</>;
+  const source = text ? String(text) : '';
+  const tokens = useMemo(() => tokenize(source), [source]);
+  const { ranges, attrs } = useMarks(source, tokens);
+  const nodes = useMemo(() => render(tokens, ranges, { pos: 0 }), [tokens, ranges]);
+  return attrs ? <span {...attrs}>{nodes}</span> : <>{nodes}</>;
 }
 
 /** Like MathText, but lines that start with "- " become a real list. */

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import ChapterFilter from './ChapterFilter.jsx';
+import Scope from './Scope.jsx';
 import QuizCard from './QuizCard.jsx';
 
 export default function MistakeNotebook({ lectures, mistakes, onClearMastered, onClearAll }) {
@@ -85,23 +86,24 @@ export default function MistakeNotebook({ lectures, mistakes, onClearMastered, o
         ) : (
           <div className="quiz-grid">
             {items.map(({ question, lec, sec }) => (
-              <QuizCard
-                chapter={lec.chapter}
-                key={question.id}
-                question={question}
-                origin={
-                  <a href={`#${sec.id}`}>
-                    {lec.code}｜{sec.title}
-                  </a>
-                }
-                selectedIndex={retry[question.id]}
-                onSelect={(opt) => setRetry((prev) => ({ ...prev, [question.id]: opt }))}
-                onReset={() => clearRetry(question.id)}
-                onMastered={() => {
-                  onClearMastered(question.id);
-                  clearRetry(question.id);
-                }}
-              />
+              <Scope key={question.id} lec={lec.id} sec={sec.id}>
+                <QuizCard
+                  chapter={lec.chapter}
+                  question={question}
+                  origin={
+                    <a href={`#${sec.id}`}>
+                      {lec.code}｜{sec.title}
+                    </a>
+                  }
+                  selectedIndex={retry[question.id]}
+                  onSelect={(opt) => setRetry((prev) => ({ ...prev, [question.id]: opt }))}
+                  onReset={() => clearRetry(question.id)}
+                  onMastered={() => {
+                    onClearMastered(question.id);
+                    clearRetry(question.id);
+                  }}
+                />
+              </Scope>
             ))}
           </div>
         )}

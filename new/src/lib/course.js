@@ -49,7 +49,7 @@ const SECTION_OWNER = new Map(
 /** Turns the address hash into the page to show. Unknown hashes go to the overview. */
 export function parseHash(hash) {
   const id = decodeURIComponent(String(hash || '').replace(/^#/, ''));
-  if (id === 'cram' || id === 'mistakes') return { view: id };
+  if (id === 'cram' || id === 'mistakes' || id === 'marks') return { view: id };
   if (lectures.some((l) => l.id === id)) return { view: 'lecture', lectureId: id };
   if (SECTION_OWNER.has(id)) {
     return { view: 'lecture', lectureId: SECTION_OWNER.get(id), sectionId: id };

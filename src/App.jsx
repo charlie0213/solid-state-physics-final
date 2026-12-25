@@ -51,7 +51,11 @@ export default function App() {
   useEffect(() => {
     // A section opens right under the lecture's cover, everything else opens at the top.
     const stage = route.sectionId && document.getElementById('stage');
-    window.scrollTo(0, stage ? stage.getBoundingClientRect().top + window.scrollY : 0);
+    if (stage) stage.scrollIntoView();
+    else {
+      window.scrollTo(0, 0);
+      document.querySelector('main').scrollTop = 0; // the scroller when opened from the home screen
+    }
   }, [route]);
 
   useEffect(() => {

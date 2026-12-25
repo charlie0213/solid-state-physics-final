@@ -1,5 +1,6 @@
 import React, { useContext, useMemo } from 'react';
 import katex from 'katex';
+import { fitMath } from '../lib/fitMath.js';
 import { MarksContext, ScopeContext, rememberSource, textKey, tokenize } from '../lib/marks.js';
 
 const cache = new Map();
@@ -77,7 +78,13 @@ function render(tokens, ranges, cursor) {
     const mark = markAt(ranges, from);
     const formula =
       t.type === 'display' ? (
-        <div key={i} data-m="" className="math-scroll" dangerouslySetInnerHTML={tex(t.src, true)} />
+        <div
+          key={i}
+          ref={fitMath}
+          data-m=""
+          className="math-scroll"
+          dangerouslySetInnerHTML={tex(t.src, true)}
+        />
       ) : (
         <span key={i} data-m="" dangerouslySetInnerHTML={tex(t.src, false)} />
       );
@@ -100,6 +107,7 @@ export function DisplayMath({ latex }) {
   return (
     <div className="math-line" {...attrs}>
       <div
+        ref={fitMath}
         className="math-scroll"
         data-m=""
         data-c={mark?.c}

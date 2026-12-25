@@ -15,6 +15,18 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="固態期末考" />
     <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('ssp_theme_v1'))||'light'}catch{}</script>
+    <script>
+      // Opened from the home screen, without browser controls around it (see .standalone in index.css).
+      // iOS gives no single reliable sign of that, so a page as tall as the screen counts too.
+      (function () {
+        var upright = innerHeight > innerWidth;
+        var tall = upright ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+        var full = 'standalone' in navigator && tall - innerHeight < 60;
+        if (navigator.standalone || full || !matchMedia('(display-mode: browser)').matches) {
+          document.documentElement.classList.add('standalone');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -51,8 +51,8 @@ export async function accountExists(code) {
 }
 
 /**
- * Keeps one account's marks flowing both ways while the page is visible.
- * onRemote gets marks from other devices, onStatus gets 'connecting' | 'ok' | 'offline'.
+ * Keeps one account's records flowing both ways while the page is visible.
+ * onRemote gets records from other devices, onStatus gets 'connecting' | 'ok' | 'offline'.
  */
 export function openSync(code, { getLocal, onRemote, onStatus }) {
   let stream = null;

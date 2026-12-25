@@ -97,7 +97,7 @@ export function indexMarks(all) {
 
 export const markText = (m) => m.parts.map((p) => p.t.trim()).join('\n');
 
-/** Accepts only well-formed records, since synced data comes from outside the page. */
+/** Accepts only well-formed marks, since synced data comes from outside the page. */
 export function isMark(m) {
   if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !Number.isFinite(m.u)) return false;
   if (m.x) return true;
@@ -111,19 +111,6 @@ export function isMark(m) {
       (p) => p && typeof p.k === 'string' && typeof p.t === 'string' && Number.isInteger(p.s) && Number.isInteger(p.e)
     )
   );
-}
-
-/** Newest change wins, mark by mark. Returns the same object when nothing changed. */
-export function mergeMarks(mine, theirs) {
-  let out = mine;
-  Object.values(theirs).forEach((m) => {
-    if (!isMark(m)) return;
-    if (!out[m.id] || out[m.id].u < m.u) {
-      if (out === mine) out = { ...mine };
-      out[m.id] = m;
-    }
-  });
-  return out;
 }
 
 /* Reading a browser selection */

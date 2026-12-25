@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BookX, Highlighter, House, Moon, Search, Sun, Zap } from 'lucide-react';
 import { lectures, parseHash } from './lib/course.js';
 import { MarksContext } from './lib/marks.js';
-import { useMarkStore } from './lib/useMarkStore.js';
+import { useReaderStore } from './lib/useReaderStore.js';
 import { useStored } from './lib/storage.js';
 import HomeView from './components/HomeView.jsx';
 import LectureView from './components/LectureView.jsx';
@@ -21,14 +21,12 @@ const NAV = [
 
 export default function App() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
-  const marks = useMarkStore();
+  const store = useReaderStore();
+  const { setProgress } = store;
+  const { answers, mistakes, readSections, lastLecture } = store.progress;
   const [focusMark, setFocusMark] = useState(null); // { id }: a highlight to scroll to
   const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setTheme] = useStored('ssp_theme_v1', 'light');
-  const [answers, setAnswers] = useStored('ssp_quiz_answers_v1', {});
-  const [mistakes, setMistakes] = useStored('ssp_mistakes_v1', []);
-  const [readSections, setReadSections] = useStored('ssp_read_sections_v1', {});
-  const [lastLecture, setLastLecture] = useStored('ssp_last_lecture_v1', '');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -51,11 +49,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (route.lectureId) setLastLecture(route.lectureId);
     // A section opens right under the lecture's cover, everything else opens at the top.
     const stage = route.sectionId && document.getElementById('stage');
     window.scrollTo(0, stage ? stage.getBoundingClientRect().top + window.scrollY : 0);
-  }, [route, setLastLecture]);
+  }, [route]);
+
+  useEffect(() => {
+    if (route.lectureId) setProgress('l', 'lecture', route.lectureId);
+  }, [route.lectureId, setProgress]);
 
   // Runs after the scroll above, so that the highlight wins over the top of its section.
   useEffect(() => {
@@ -74,18 +75,11 @@ export default function App() {
   const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const selectAnswer = (question, optIdx) => {
-    setAnswers((prev) => ({ ...prev, [question.id]: optIdx }));
-    if (optIdx !== question.answerIndex) {
-      setMistakes((prev) => (prev.includes(question.id) ? prev : [...prev, question.id]));
-    }
+    setProgress('a', question.id, optIdx);
+    if (optIdx !== question.answerIndex) setProgress('m', question.id, 1);
   };
 
-  const resetAnswer = (id) =>
-    setAnswers((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
+  const resetAnswer = (id) => setProgress('a', id, null);
 
   const navLinks = NAV.map(({ view, label, Icon }) => (
     <a
@@ -103,7 +97,7 @@ export default function App() {
   ));
 
   return (
-    <MarksContext.Provider value={marks.index}>
+    <MarksContext.Provider value={store.index}>
     <div className="shell">
       <nav className="mainnav" aria-label="主要頁面">
         {navLinks}
@@ -123,19 +117,19 @@ export default function App() {
 
       <main>
         {route.view === 'home' && (
-          <HomeView answers={answers} readSections={readSections} lastLecture={lastLecture} />
+          <HomeView store={store} />
         )}
         {route.view === 'cram' && <ExamCramView lectures={lectures} />}
         {route.view === 'mistakes' && (
           <MistakeNotebook
             lectures={lectures}
             mistakes={mistakes}
-            onClearMastered={(id) => setMistakes((prev) => prev.filter((m) => m !== id))}
-            onClearAll={() => setMistakes([])}
+            onClearMastered={(id) => setProgress('m', id, 0)}
+            onClearAll={() => mistakes.forEach((id) => setProgress('m', id, 0))}
           />
         )}
         {route.view === 'marks' && (
-          <MarksView lectures={lectures} store={marks} onOpen={openMark} />
+          <MarksView lectures={lectures} store={store} onOpen={openMark} />
         )}
         {route.view === 'lecture' && (
           <LectureView
@@ -146,7 +140,7 @@ export default function App() {
             readSections={readSections}
             onSelect={selectAnswer}
             onReset={resetAnswer}
-            onToggleRead={(id) => setReadSections((prev) => ({ ...prev, [id]: !prev[id] }))}
+            onToggleRead={(id) => setProgress('r', id, readSections[id] ? 0 : 1)}
           />
         )}
       </main>
@@ -155,10 +149,10 @@ export default function App() {
         open={searchOpen}
         onClose={closeSearch}
         lectures={lectures}
-        marks={marks.list}
+        marks={store.list}
         onOpenMark={openMark}
       />
-      <MarkBar store={marks} />
+      <MarkBar store={store} />
     </div>
     </MarksContext.Provider>
   );

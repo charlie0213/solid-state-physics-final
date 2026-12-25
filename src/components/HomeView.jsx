@@ -2,8 +2,10 @@ import React from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { ALL_QUESTIONS, CHAPTERS, lectures, questionsOf, tally } from '../lib/course.js';
 import BandFigure from './BandFigure.jsx';
+import SyncPanel from './SyncPanel.jsx';
 
-export default function HomeView({ answers, readSections, lastLecture }) {
+export default function HomeView({ store }) {
+  const { answers, readSections, lastLecture } = store.progress;
   const all = tally(ALL_QUESTIONS, answers);
   const pct = Math.round((all.done / all.total) * 100);
   const resume = lectures.find((l) => l.id === lastLecture);
@@ -32,6 +34,8 @@ export default function HomeView({ answers, readSections, lastLecture }) {
           <ArrowRight size={22} aria-hidden="true" />
         </a>
       </header>
+
+      <SyncPanel store={store} />
 
       <div className="chapters">
         {CHAPTERS.map((ch) => (

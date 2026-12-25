@@ -30,7 +30,7 @@ export default function SyncPanel({ store }) {
       <div className="sync">
         <p>
           <Cloud size={20} aria-hidden="true" />
-          登入後，手機、平板和電腦會看到同一份重點。
+          登入後，手機、平板和電腦會看到同一份重點、已讀和作答紀錄。
         </p>
         <button type="button" className="btn btn-main" onClick={() => setForm({ name: '', password: '' })}>
           登入同步

@@ -311,6 +311,7 @@ i[data-c] { display: inline-block; flex: none; width: 18px; height: 18px; border
 .markbar-note { padding: 14px 22px; font-size: 15px; }
 
 .sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 20px; padding: 14px 20px; border-radius: 20px; background: var(--soft); }
+.home > .sync { margin: 0 30px 28px; }
 .sync p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
 .sync .btn { min-height: 44px; font-size: 15px; }
 .sync .btn:not(.btn-main) { background: var(--sheet); }
@@ -451,6 +452,7 @@ dialog::backdrop { background: rgba(20, 21, 32, 0.6); }
   .cram-time { flex: 1; }
   .cram-cols[data-show] { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cram-eqs { margin-inline: -8px; padding: 16px 12px; }
+  .home > .sync { margin: 0 18px 22px; }
   .markbar { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .mainnav { gap: 0; padding-inline: 3px; }
   .search { margin-top: 8px; }
